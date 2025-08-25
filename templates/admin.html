@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+{% block title %} — Admin{% endblock %}
+{% block content %}
+<div class="space-y-8">
+  <section class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Add user</h2>
+    <form method="post" action="{{ url_for('admin_add_user') }}" class="grid md:grid-cols-6 gap-3">
+      <input name="name" placeholder="Name" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-1" required>
+      <input name="pen_id" placeholder="PEN/ID" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-1" required>
+      <input name="email" type="email" placeholder="Email" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-2" required>
+      <input name="class" placeholder="Class" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-1">
+      <select name="year" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-1">
+        <option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option>
+      </select>
+      <input name="temp_password" placeholder="Temp password (optional)" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 md:col-span-2">
+      <button class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white md:col-span-1">Add</button>
+    </form>
+    <p class="mt-2 text-xs text-gray-400">New users are created as approved but must set a new password at first login.</p>
+  </section>
+
+  <section class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Pending approvals</h2>
+    {% if pending %}
+      <div class="space-y-2">
+        {% for u in pending %}
+          <div class="flex items-center justify-between bg-gray-800 rounded px-3 py-2">
+            <div>
+              <div class="font-medium">{{ u.name }}</div>
+              <div class="text-xs text-gray-400">{{ u.email }} · {{ u.class }} · Year {{ u.year }}</div>
+            </div>
+            <form method="post" action="{{ url_for('admin_approve_user', user_id=u.id) }}">
+              <button class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-400">No pending users.</p>
+    {% endif %}
+  </section>
+
+  <section class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Approved users</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead><tr class="text-left text-gray-400">
+          <th class="py-2 px-2">Name</th><th class="py-2 px-2">Email</th><th class="py-2 px-2">Class/Year</th><th class="py-2 px-2">Role</th><th class="py-2 px-2">Reset req?</th><th class="py-2 px-2">Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for u in approved %}
+          <tr class="border-t border-gray-800">
+            <td class="py-2 px-2">{{ u.name }}</td>
+            <td class="py-2 px-2">{{ u.email }}</td>
+            <td class="py-2 px-2">{{ u.class }} / {{ u.year }}</td>
+            <td class="py-2 px-2">{{ u.role }}</td>
+            <td class="py-2 px-2">{% if u.reset_requested_at %}<span class="tag bg-yellow-900/40 text-yellow-300 border border-yellow-800">Requested</span>{% else %}-{% endif %}</td>
+            <td class="py-2 px-2 space-x-2">
+              <a href="{{ url_for('admin_edit_attendance', user_id=u.id) }}" class="px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white">Edit attendance</a>
+              <form method="post" action="{{ url_for('admin_force_reset', user_id=u.id) }}" class="inline">
+                <button class="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white">Force reset</button>
+              </form>
+              {% if u.reset_requested_at %}
+              <form method="post" action="{{ url_for('admin_approve_reset', user_id=u.id) }}" class="inline">
+                <button class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Approve reset</button>
+              </form>
+              {% endif %}
+              {% if u.role != 'admin' %}
+              <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" class="inline" onsubmit="return confirm('Remove user {{u.email}}?')">
+                <button class="px-3 py-1 rounded bg-red-700 hover:bg-red-600 text-white">Remove</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

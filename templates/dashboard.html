@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+{% block title %} — Dashboard{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <section class="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Monthly heatmap</h2>
+      <div class="text-xs text-gray-400 flex items-center space-x-3">
+        <div><span class="legend-cell red"></span> Absent (0 of 6)</div>
+        <div><span class="legend-cell green-3"></span> Present intensity (1-6)</div>
+        <div><span class="legend-cell yellow"></span> Exam</div>
+        <div><span class="legend-cell purple"></span> Holiday (incl. Sundays)</div>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <div class="flex items-end space-x-1">
+        {% for d in heat %}
+          <div class="heat-cell {{ d.color }}" title="{{ d.date }} • {{ d.present }} of 6 lectures present"></div>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-2">Tip: green gets darker as you attend more lectures that day.</p>
+  </section>
+
+  <section class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Your stats (this month)</h2>
+    <div class="space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <div>Day-wise</div>
+        <div class="text-right">
+          <div class="font-medium">{{ stats.day_percent }}%</div>
+          <div class="text-gray-400 text-xs">{{ stats.day_present_count }} / {{ stats.day_den }} days</div>
+        </div>
+      </div>
+      <div class="w-full bg-gray-800 rounded h-2"><div class="bg-emerald-600 h-2 rounded" style="width: {{ stats.day_percent }}%"></div></div>
+      <div class="flex items-center justify-between">
+        <div>Lecture-wise</div>
+        <div class="text-right">
+          <div class="font-medium">{{ stats.lecture_percent }}%</div>
+          <div class="text-gray-400 text-xs">{{ stats.total_present_lectures }} / {{ stats.total_scheduled }} lectures</div>
+        </div>
+      </div>
+      <div class="w-full bg-gray-800 rounded h-2"><div class="bg-emerald-600 h-2 rounded" style="width: {{ stats.lecture_percent }}%"></div></div>
+
+      <div class="grid grid-cols-3 gap-2 mt-4">
+        <div class="bg-gray-800 rounded p-3 text-center">
+          <div class="text-2xl font-semibold">{{ stats.longest_present_streak }}</div>
+          <div class="text-xs text-gray-400">Longest present streak</div>
+        </div>
+        <div class="bg-gray-800 rounded p-3 text-center">
+          <div class="text-2xl font-semibold">{{ stats.longest_absent_streak }}</div>
+          <div class="text-xs text-gray-400">Longest absent streak</div>
+        </div>
+        <div class="bg-gray-800 rounded p-3 text-center">
+          <div class="text-2xl font-semibold">{{ stats.days_exact[6] }}</div>
+          <div class="text-xs text-gray-400">Days with 6/6</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-gray-800 rounded p-3 text-center">
+          <div class="text-2xl font-semibold">{{ stats.days_exact[4] }}</div>
+          <div class="text-xs text-gray-400">Days with 4/6</div>
+        </div>
+        <div class="bg-gray-800 rounded p-3 text-center">
+          <div class="text-2xl font-semibold">{{ stats.days_exact[2] }}</div>
+          <div class="text-xs text-gray-400">Days with 2/6</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg:col-span-3 bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Weekly (14 days) — 6×14 lecture grid</h2>
+      <div class="text-xs text-gray-400 flex items-center space-x-3">
+        <div><span class="grid-lecture-cell status-present"></span> Present</div>
+        <div><span class="grid-lecture-cell status-absent"></span> Absent</div>
+        <div><span class="grid-lecture-cell status-exam"></span> Exam</div>
+        <div><span class="grid-lecture-cell status-holiday"></span> Holiday</div>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <div class="inline-block">
+        <div class="grid grid-cols-{{ grid_days|length }} gap-1">
+          {% for col in grid_days %}
+            <div>
+              <div class="text-[10px] text-gray-500 text-center mb-1">{{ col.date.strftime('%d %b') }}</div>
+              {% for lec_no, st in col.lectures %}
+                <div class="grid-lecture-cell status-{{ st }}" title="{{ col.date.isoformat() }} · Lec {{ lec_no }}: {{ st|capitalize }}"></div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg:col-span-3 bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Which day do you attend most?</h2>
+    <canvas id="dowChart" height="120"></canvas>
+  </section>
+</div>
+
+<script>
+fetch("{{ url_for('api_dow_counts') }}")
+  .then(r => r.json())
+  .then(({labels, data}) => {
+    const ctx = document.getElementById('dowChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels, datasets: [{ label: 'Days present', data }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  });
+</script>
+
+<div class="mt-8 text-xs text-gray-500">
+  <p><strong>Color system:</strong> green = present (gradient 1–6), red = absent (0), purple = holiday (incl. Sundays), yellow = exam. Earlier you mentioned “green for absent”; we standardized to green = present for clarity.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ APP_NAME }}{% block title %}{% endblock %}</title>
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {} }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Heatmap styles */
+    .heat-cell { width: 16px; height: 16px; border-radius: 3px; display:inline-block; margin: 2px; }
+    .legend-cell { width: 16px; height: 16px; border-radius: 3px; display:inline-block; margin-right: 6px; }
+    .green-1 { background: #bbf7d0; }  /* light */
+    .green-2 { background: #86efac; }
+    .green-3 { background: #4ade80; }
+    .green-4 { background: #22c55e; }
+    .green-5 { background: #16a34a; }
+    .green-6 { background: #15803d; }  /* dark */
+    .red { background: #ef4444; }
+    .purple { background: #a855f7; }
+    .yellow { background: #f59e0b; }
+    .grid-lecture-cell { width: 12px; height: 12px; border-radius: 2px; margin: 1px; display:inline-block; }
+    .status-present { background: #22c55e; }
+    .status-absent { background: #ef4444; }
+    .status-holiday { background: #a855f7; }
+    .status-exam { background: #f59e0b; }
+    .tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+  <header class="border-b border-gray-800 sticky top-0 z-40 bg-gray-950/80 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{{ url_for('dashboard') }}" class="font-semibold text-lg">{{ APP_NAME }}</a>
+      <nav class="space-x-4 text-sm">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="hover:underline">Dashboard</a>
+          <a href="{{ url_for('attendance_update') }}" class="hover:underline">Update Attendance</a>
+          <a href="{{ url_for('compare') }}" class="hover:underline">Compare</a>
+          <a href="{{ url_for('profile') }}" class="hover:underline">Profile</a>
+          {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin_home') }}" class="hover:underline">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="hover:underline">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="hover:underline">Login</a>
+          <a href="{{ url_for('signup_info') }}" class="hover:underline">Request account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-6xl mx-auto px-4 mt-4 space-y-2">
+        {% for category, message in messages %}
+          {% set color = 'bg-gray-800' %}
+          {% if category == 'error' %}{% set color='bg-red-900/40 text-red-200 border border-red-800' %}{% endif %}
+          {% if category == 'success' %}{% set color='bg-green-900/40 text-green-200 border border-green-800' %}{% endif %}
+          {% if category == 'warning' %}{% set color='bg-yellow-900/40 text-yellow-200 border border-yellow-800' %}{% endif %}
+          {% if category == 'info' %}{% set color='bg-blue-900/40 text-blue-200 border border-blue-800' %}{% endif %}
+          <div class="rounded p-3 {{ color }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-400">
+    <p>&copy; {{ 2025 }} {{ APP_NAME }}. Built for college friends — dark mode by default.</p>
+    <p class="mt-2">New here? Only admin can add accounts. <a href="{{ url_for('signup_info') }}" class="underline">Request access</a>.</p>
+  </footer>
+
+</body>
+</html>

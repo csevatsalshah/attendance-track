@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+{% block title %} — Update Attendance{% endblock %}
+{% block content %}
+<div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-semibold">Update attendance {% if admin_edit %}for <span class="text-emerald-400">{{ user.name }}</span>{% endif %}</h1>
+    <div class="text-sm text-gray-400">Sundays are automatically marked as <span class="text-purple-300">Holiday</span>.</div>
+  </div>
+  <form method="post" {% if admin_edit %}action="{{ url_for('admin_save_attendance', user_id=user.id) }}"{% endif %}>
+    <div class="grid md:grid-cols-4 gap-4 mt-4">
+      <div class="md:col-span-1">
+        <label class="block text-sm mb-1">Select a date</label>
+        <input name="day" type="date" value="{{ selected_day.isoformat() }}" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+        {% if is_sunday %}
+          <p class="mt-2 text-xs text-purple-300">This date is a Sunday. All 6 lectures will be saved as Holiday.</p>
+        {% endif %}
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="bg-gray-800 rounded p-3 border border-gray-700">
+            <div class="font-medium mb-2">Quick fill</div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span>Present up to N</span>
+                <input id="quickN" type="range" min="0" max="6" value="0" class="w-40" oninput="quickFill(this.value)">
+              </div>
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="setAll('present')" class="px-2 py-1 text-xs rounded bg-emerald-600">All Present</button>
+                <button type="button" onclick="setAll('absent')" class="px-2 py-1 text-xs rounded bg-red-600">All Absent</button>
+                <button type="button" onclick="setAll('exam')" class="px-2 py-1 text-xs rounded bg-yellow-600">All Exam</button>
+                <button type="button" onclick="setAll('holiday')" class="px-2 py-1 text-xs rounded bg-purple-600">All Holiday</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {% for lec_no, status in lectures %}
+          <div class="bg-gray-800 rounded border border-gray-700 p-4">
+            <div class="flex items-center justify-between">
+              <div class="font-medium">Lecture {{ lec_no }}</div>
+              <div class="space-x-1">
+                <span class="grid-lecture-cell status-present"></span><span class="text-xs text-gray-400">Present</span>
+                <span class="grid-lecture-cell status-absent"></span><span class="text-xs text-gray-400">Absent</span>
+                <span class="grid-lecture-cell status-exam"></span><span class="text-xs text-gray-400">Exam</span>
+                <span class="grid-lecture-cell status-holiday"></span><span class="text-xs text-gray-400">Holiday</span>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-4 gap-2">
+              {% for opt in ['present','absent','exam','holiday'] %}
+                <label class="flex items-center space-x-2 bg-gray-900 rounded px-3 py-2 border border-gray-700">
+                  <input type="radio" name="lec{{ lec_no }}" value="{{ opt }}" {% if status==opt %}checked{% endif %} {% if is_sunday %}disabled{% endif %}>
+                  <span class="capitalize">{{ opt }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="mt-4 flex items-center justify-end">
+      <button class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Save</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function setAll(val) {
+  const inputs = document.querySelectorAll("input[type=radio]");
+  inputs.forEach(el => {
+    if (el.value === val) { el.checked = true; }
+  });
+}
+function quickFill(n) {
+  n = parseInt(n);
+  for (let i=1;i<=6;i++) {
+    const present = document.querySelector(`input[name='lec${i}'][value='present']`);
+    const absent = document.querySelector(`input[name='lec${i}'][value='absent']`);
+    if (i <= n) { if (present) present.checked = true; }
+    else { if (absent) absent.checked = true; }
+  }
+}
+</script>
+{% endblock %}

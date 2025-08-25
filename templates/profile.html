@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+{% block title %} — Profile{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-2 gap-6">
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">Your profile</h2>
+    <form method="post" class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm mb-1">Name</label>
+          <input name="name" value="{{ user.name }}" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">PEN/ID</label>
+          <input name="pen_id" value="{{ user.pen_id }}" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm mb-1">Email</label>
+        <input name="email" type="email" value="{{ user.email }}" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm mb-1">Class</label>
+          <input name="class" value="{{ user.class }}" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Year</label>
+          <select name="year" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2">
+            {% for y in [1,2,3,4] %}
+              <option value="{{y}}" {% if user.year==y %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <button class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white">Save</button>
+        <form method="post" action="{{ url_for('request_password_reset') }}">
+          <button class="px-3 py-2 text-xs rounded bg-yellow-600 hover:bg-yellow-500 text-white" formaction="{{ url_for('request_password_reset') }}">Request password reset</button>
+        </form>
+      </div>
+    </form>
+  </div>
+
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <h2 class="text-lg font-semibold mb-4">About</h2>
+    <p class="text-sm text-gray-400">
+      In this app, everyone can view everyone’s attendance (leaderboard & comparison). Admin can manage accounts, approve new users, update anyone’s attendance, and reset passwords.
+    </p>
+  </div>
+</div>
+{% endblock %}

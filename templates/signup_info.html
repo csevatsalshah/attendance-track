@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+{% block title %} — Request Account{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-gray-900 border border-gray-800 rounded-xl p-6">
+  <h1 class="text-xl font-semibold mb-2">Accounts are admin-only</h1>
+  <p class="text-sm text-gray-400 mb-4">
+    Only the admin can create new accounts. Click the button below to email the admin with your Name, PEN/ID, Class and Year.
+  </p>
+  <a href="mailto:csevatsalshah@gmail.com?subject=Request%20account%20for%20V5%20Attendance%20tracker&body=Hi%20Admin%2C%0A%0APlease%20create%20an%20account%20for%20me%20with%20the%20following%20details%3A%0AName%3A%20%0APEN%2FID%3A%20%0AClass%3A%20%0AYear%3A%201%2F2%2F3%2F4%0A%0AThank%20you%21" class="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white inline-block">
+    Request admin to add account
+  </a>
+</div>
+{% endblock %}

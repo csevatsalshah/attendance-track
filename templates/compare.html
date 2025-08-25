@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+{% block title %} — Compare{% endblock %}
+{% block content %}
+<div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+  <h1 class="text-lg font-semibold mb-4">Leaderboard & comparison (this month)</h1>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-400">
+          <th class="py-2 px-2">Name</th>
+          <th class="py-2 px-2">Class</th>
+          <th class="py-2 px-2">Year</th>
+          <th class="py-2 px-2">Day-wise %</th>
+          <th class="py-2 px-2">Lecture-wise %</th>
+          <th class="py-2 px-2">Counts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr class="border-t border-gray-800">
+          <td class="py-2 px-2 font-medium">{{ r.name }}</td>
+          <td class="py-2 px-2">{{ r.class }}</td>
+          <td class="py-2 px-2">{{ r.year }}</td>
+          <td class="py-2 px-2">
+            <div class="w-40 bg-gray-800 rounded h-2"><div class="{% if r.day_percent >= 75 %}bg-emerald-600{% elif r.day_percent >= 60 %}bg-yellow-600{% elif r.day_percent >= 40 %}bg-red-500{% else %}bg-red-700{% endif %} h-2 rounded" style="width: {{ r.day_percent }}%"></div></div>
+            <div class="text-xs text-gray-400 mt-1">{{ r.day_percent }}% ({{ r.present_days }}/{{ r.den_days }} days)</div>
+          </td>
+          <td class="py-2 px-2">
+            <div class="w-40 bg-gray-800 rounded h-2"><div class="{% if r.lecture_percent >= 75 %}bg-emerald-600{% elif r.lecture_percent >= 60 %}bg-yellow-600{% elif r.lecture_percent >= 40 %}bg-red-500{% else %}bg-red-700{% endif %} h-2 rounded" style="width: {{ r.lecture_percent }}%"></div></div>
+            <div class="text-xs text-gray-400 mt-1">{{ r.lecture_percent }}% ({{ r.present_lectures }}/{{ r.den_lectures }} lectures)</div>
+          </td>
+          <td class="py-2 px-2 text-xs text-gray-400">{{ r.present_days }} days · {{ r.present_lectures }} lectures</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

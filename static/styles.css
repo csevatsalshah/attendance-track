@@ -1,0 +1,6 @@
+
+/* Additional spacing tweaks for very small screens */
+@media (max-width: 380px) {
+  .heat-cell { width: 12px; height: 12px; margin: 1px; }
+  .grid-lecture-cell { width: 10px; height: 10px; margin: 1px; }
+}
